@@ -1,0 +1,320 @@
+/* ========== HEADER CONTAINER ========== */
+.header-sheet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  z-index: 50;
+  padding: 10px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* ========== MINIMIZED HEADER (РЕЖИМ 3) ========== */
+.header-sheet-minimized {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  z-index: 50;
+  padding: 8px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-radius: 0 0 16px 16px;
+}
+
+.header-content-minimized {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.address-display-compact {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.address-icon-compact {
+  display: none;
+}
+
+.address-text-compact {
+  flex: 1;
+  min-width: 0;
+}
+
+.address-label-compact {
+  display: none;
+}
+
+.address-value-compact {
+  font-size: 15px;
+  font-weight: 700;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.profile-btn-compact {
+  width: 36px;
+  height: 36px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.profile-btn-compact:active {
+  transform: scale(0.95);
+  background: #e0e0e0;
+}
+
+.profile-icon {
+  width: 20px;
+  height: 20px;
+  background: #666;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z' fill='%23666'/%3E%3C/svg%3E")
+    no-repeat center;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z' fill='%23666'/%3E%3C/svg%3E")
+    no-repeat center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ========== LOCATION SECTION ========== */
+.location-section {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delivery-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.location-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  color: #ff3b30;
+}
+
+.location-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.delivery-label {
+  font-size: 11px;
+  color: #999;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.delivery-address {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.delivery-time {
+  font-size: 11px;
+  color: #00b956;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* ========== PROFILE BUTTON ========== */
+.profile-button,
+.profile-btn {
+  width: 40px;
+  height: 40px;
+  background: #00b956;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  font-size: 20px;
+}
+
+.profile-button:active,
+.profile-btn:active {
+  transform: scale(0.95);
+  background: #009647;
+}
+
+/* ========== CITY CONFIRM MODAL ========== */
+.city-confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.city-confirm-modal {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.city-confirm-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.city-confirm-text {
+  font-size: 15px;
+  color: #666;
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.city-confirm-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.city-confirm-button {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.city-confirm-button.primary {
+  background: #00b956;
+  color: #ffffff;
+}
+
+.city-confirm-button.primary:active {
+  background: #009647;
+  transform: scale(0.98);
+}
+
+.city-confirm-button.secondary {
+  background: #f5f5f5;
+  color: #333;
+}
+
+.city-confirm-button.secondary:active {
+  background: #e8e8e8;
+  transform: scale(0.98);
+}
+
+/* ========== ADDRESS PROMPT MODAL ========== */
+.address-prompt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.address-prompt-modal {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.address-prompt-icon {
+  font-size: 48px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.address-prompt-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.address-prompt-text {
+  font-size: 15px;
+  color: #666;
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.address-prompt-button {
+  width: 100%;
+  padding: 14px;
+  background: #00b956;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.address-prompt-button:active {
+  background: #009647;
+  transform: scale(0.98);
+}

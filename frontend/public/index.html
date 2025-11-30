@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta
+      name="description"
+      content="GlobalFood - Доставка продуктов в Узбекистане"
+    />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <title>GlobalFood Shop</title>
+
+    <style>
+      /* КРИТИЧЕСКОЕ: Убираем все отступы */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden;
+        height: 100%;
+        width: 100%;
+        background: #ffffff;
+      }
+
+      /* Root без отступов */
+      #root {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
+        min-height: 100vh;
+      }
+
+      /* App контейнеры */
+      .app-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 100vh;
+        background: #ffffff;
+      }
+
+      .app-container {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: #ffffff;
+      }
+
+      /* Загрузочный экран */
+      .app-loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background: white;
+      }
+
+      .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #00b956;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      >Вам необходимо включить JavaScript для работы этого приложения.</noscript
+    >
+    <div id="root">
+      <div class="app-loading">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+
+    <script>
+      // Настройка Telegram Mini App при загрузке
+      if (window.Telegram?.WebApp) {
+        const tg = window.Telegram.WebApp;
+
+        try {
+          // Разворачиваем на весь экран
+          tg.expand();
+          tg.ready();
+
+          console.log("✅ Telegram Mini App готов");
+        } catch (error) {
+          console.error("❌ Ошибка настройки Telegram:", error);
+        }
+      }
+
+      // Убираем отступы при загрузке
+      document.addEventListener("DOMContentLoaded", function () {
+        document.body.style.margin = "0";
+        document.body.style.padding = "0";
+
+        const root = document.getElementById("root");
+        if (root) {
+          root.style.margin = "0";
+          root.style.padding = "0";
+        }
+
+        console.log("✅ DOM загружен");
+      });
+    </script>
+  </body>
+</html>
