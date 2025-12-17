@@ -160,10 +160,31 @@ function AddressForm({ initialAddress, onSave, onCancel }) {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!formData.city || !formData.street || !formData.house) {
       alert("Пожалуйста, заполните город, улицу и дом");
       return;
+    }
+
+    // Получаем координаты адреса
+    let coordinates = null;
+    try {
+      const addressQuery = `${formData.city}, ${formData.street}, ${formData.house}`;
+      const response = await fetch(
+        `https://geocode-maps.yandex.ru/1.x/?apikey=55158d83-46f7-4973-b2af-a2dd964a63f4&geocode=${encodeURIComponent(
+          addressQuery
+        )}&format=json`
+      );
+      const data = await response.json();
+      
+      const geoObject = data.response.GeoObjectCollection.featureMember[0]?.GeoObject;
+      if (geoObject) {
+        const pos = geoObject.Point.pos.split(" ");
+        coordinates = [parseFloat(pos[1]), parseFloat(pos[0])]; // [lat, lon]
+        console.log("📍 Координаты получены:", coordinates);
+      }
+    } catch (error) {
+      console.error("❌ Ошибка получения координат:", error);
     }
 
     const fullAddress = {
@@ -177,8 +198,10 @@ function AddressForm({ initialAddress, onSave, onCancel }) {
       fullAddress: `${formData.city}, ${formData.street}, ${formData.house}${
         formData.apartment ? `, кв. ${formData.apartment}` : ""
       }`,
+      coordinates: coordinates, // ✅ Добавляем координаты
     };
 
+    console.log("💾 Сохраняем адрес с координатами:", fullAddress);
     onSave(fullAddress);
   };
 

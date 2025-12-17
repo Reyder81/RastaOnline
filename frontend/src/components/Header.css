@@ -1,10 +1,10 @@
 .header {
-  background-color: #00b956;
-  padding: 16px;
+  background-color: var(--primary);
+  padding: var(--spacing);
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
 }
 
 .header-top {
@@ -16,36 +16,36 @@
 
 .header-title {
   color: white;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   margin: 0;
 }
 
 .cart-btn {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.16);
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius);
   width: 48px;
   height: 48px;
-  font-size: 24px;
+  font-size: 20px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  transition: all 0.2s ease;
+  transition: transform 0.15s ease;
 }
 
 .cart-btn:hover {
-  background-color: rgba(255, 255, 255, 0.3);
-  transform: scale(1.05);
+  background-color: rgba(255, 255, 255, 0.24);
+  transform: scale(1.03);
 }
 
 .cart-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  background-color: #ff3b30;
+  top: -6px;
+  right: -6px;
+  background-color: var(--danger);
   color: white;
   border-radius: 10px;
   padding: 2px 6px;
@@ -64,23 +64,23 @@
   position: absolute;
   left: 12px;
   font-size: 18px;
-  color: #999;
+  color: var(--muted);
 }
 
 .search-input {
   width: 100%;
   padding: 12px 12px 12px 40px;
   border: none;
-  border-radius: 12px;
+  border-radius: calc(var(--radius) - 4px);
   font-size: 16px;
-  background-color: white;
+  background-color: var(--surface);
   outline: none;
 }
 
 .clear-btn {
   position: absolute;
   right: 8px;
-  background-color: #e5e5e5;
+  background-color: #f1f1f1;
   border: none;
   border-radius: 50%;
   width: 24px;

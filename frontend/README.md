@@ -2,6 +2,18 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Project specifics
+
+1. Скопируйте `.env.example` в `.env` и при необходимости задайте свои эндпоинты:
+
+- `REACT_APP_API_BASE_URL` — товары/категории (по умолчанию `https://www.globalfood.uz/api/products.php`).
+- `REACT_APP_API_SEARCH_URL` — поиск (по умолчанию `https://www.globalfood.uz/api/search.php`).
+- `REACT_APP_ORDER_HISTORY_URL` — история заказов (по умолчанию `https://www.globalfood.uz/api/order_history.php`).
+- `REACT_APP_ANALYTICS_URL` — опциональный приёмник аналитики (POST JSON, или пусто для логов в консоль).
+
+2. Формат ожидаемой истории заказов (бэкенд `order_history.php`): элементы массива с полями
+   `id|order_id`, `items` (или `products`) — массив товаров `{id, name, price, quantity}`, `total|total_sum` — сумма, `deliveryMethod|delivery_type` — строка. Остальные поля проходят как есть.
+
 ## Available Scripts
 
 In the project directory, you can run:

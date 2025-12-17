@@ -1,0 +1,415 @@
+/* Basic layout for MapPicker using theme variables */
+.map-picker-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1200;
+}
+
+.map-picker-container {
+  width: 100%;
+  max-width: 900px;
+  height: 80vh;
+  background: var(--surface);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-wrapper {
+  flex: 1 1 auto;
+  position: relative;
+  background: #eaeaea;
+}
+
+.map-center-marker {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.map-bottom-panel {
+  padding: 12px;
+  border-top: 1px solid #eee;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 1)
+  );
+}
+
+.address-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  background: transparent;
+}
+
+.address-text {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-address-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.address-edit {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.address-edit-input {
+  flex: 1 1 auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e6e6e6;
+}
+
+.address-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.map-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-locate {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-confirm {
+  background: var(--accent);
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+}
+
+.btn-cancel {
+  background: none;
+  border: none;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.map-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 4px solid #f3f3f3;
+  border-top-color: var(--primary);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive: on desktop show larger map area */
+@media (min-width: 900px) {
+  .map-picker-container {
+    height: 80vh;
+  }
+}
+
+/* Map Picker Styles */
+
+.map-picker-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1100;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.map-picker-container {
+  width: 100%;
+  height: 90vh;
+  max-height: 90vh;
+  background: white;
+  border-radius: 20px 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Контейнер карты */
+.map-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Иконка в центре карты */
+.map-center-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  z-index: 50;
+  pointer-events: none;
+  animation: bounce 0.6s ease-in-out;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translate(-50%, -100%);
+  }
+  50% {
+    transform: translate(-50%, -110%);
+  }
+}
+
+/* Загрузка карты */
+.map-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.map-loading p {
+  margin-top: 16px;
+  color: #666;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f0f0f0;
+  border-top: 4px solid #ff2d55;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Нижняя панель */
+.map-bottom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid #f0f0f0;
+  flex-shrink: 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* Ошибка геолокации */
+.geo-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff5f5;
+  border: 1px solid #ffcccb;
+  border-radius: 8px;
+  color: #c3211e;
+  font-size: 12px;
+}
+
+.geo-error svg {
+  flex-shrink: 0;
+}
+
+/* Информация об адресе */
+.address-info {
+  background: #f5f5f5;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.address-text {
+  margin: 0;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* Кнопки */
+.map-buttons {
+  display: flex;
+  gap: 10px;
+  flex-direction: row;
+}
+
+.btn-locate,
+.btn-confirm,
+.btn-cancel {
+  flex: 1;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-locate {
+  background: #f0f0f0;
+  color: #333;
+  border: 1px solid #e0e0e0;
+}
+
+.btn-locate:active:not(:disabled) {
+  background: #e0e0e0;
+  transform: scale(0.98);
+}
+
+.btn-confirm {
+  background: #ff2d55;
+  color: white;
+}
+
+.btn-confirm:active:not(:disabled) {
+  background: #e6234a;
+  transform: scale(0.98);
+}
+
+.btn-cancel {
+  width: 100%;
+  background: transparent;
+  color: #999;
+  border: 1px solid #e0e0e0;
+}
+
+.btn-cancel:active:not(:disabled) {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.btn-locate:disabled,
+.btn-confirm:disabled,
+.btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Прокрутка панели */
+.map-bottom-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.map-bottom-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.map-bottom-panel::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 3px;
+}
+
+.map-bottom-panel::-webkit-scrollbar-thumb:hover {
+  background: #bbb;
+}
+
+/* Адаптивность */
+@media (max-width: 480px) {
+  .map-picker-container {
+    height: 85vh;
+  }
+
+  .map-buttons {
+    flex-direction: column;
+  }
+
+  .btn-locate,
+  .btn-confirm {
+    width: 100%;
+  }
+
+  .btn-cancel {
+    margin-top: 4px;
+  }
+}

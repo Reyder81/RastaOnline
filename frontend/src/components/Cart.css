@@ -121,16 +121,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
-  padding: 4px;
+  padding: 6px;
 }
 
 .quantity-btn {
   width: 28px;
   height: 28px;
   border: none;
-  background: #00b956;
+  background: var(--primary);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -398,6 +398,53 @@
   justify-content: space-between;
   padding: 20px;
   border-bottom: 1px solid #eee;
+}
+
+/* Desktop: show drawer from right */
+@media (min-width: 768px) {
+  .cart-modal {
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 0;
+  }
+
+  .cart-content {
+    width: 420px;
+    max-width: 420px;
+    height: 100vh;
+    max-height: none;
+    border-radius: 0 0 0 0;
+    box-shadow: -24px 0 40px rgba(2, 6, 23, 0.12);
+    animation: slideRight 0.25s ease;
+  }
+
+  .cart-content.empty-cart {
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .cart-header {
+    padding: 16px;
+    border-bottom: 1px solid #f1f1f1;
+  }
+
+  .cart-body {
+    padding: 16px;
+  }
+
+  .cart-footer {
+    padding: 16px;
+    border-top: 1px solid #f1f1f1;
+  }
+}
+
+@keyframes slideRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .address-modal-header h3 {

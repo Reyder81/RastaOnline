@@ -46,60 +46,14 @@ function PromoBanners() {
   }
 
   return (
-    <div
-      className="promo-banner-section"
-      style={{
-        position: "relative",
-        paddingTop: "60px",
-        paddingLeft: "16px",
-        paddingRight: "16px",
-        paddingBottom: "12px",
-        background: "#f2f2f2",
-        zIndex: 10,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          overflowX: "auto",
-          scrollBehavior: "smooth",
-          WebkitOverflowScrolling: "touch",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-          gap: "12px",
-          width: "100%",
-        }}
-      >
+    <div className="promo-banner-section">
+      <div className="promo-banners-carousel">
         {images.map((img, idx) => (
-          <a
-            key={idx}
-            href={img.link || "#"}
-            style={{
-              flexShrink: 0,
-              width: "calc(100vw - 32px)",
-              height: 0,
-              paddingBottom: "56.25%",
-              position: "relative",
-              overflow: "hidden",
-              background: "#f8f8f8",
-              borderRadius: "12px",
-              textDecoration: "none",
-              display: "block",
-              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
-            }}
-          >
+          <a key={idx} href={img.link || "#"} className="promo-banner-slide">
             <img
               src={img.url}
               alt={img.title || "Promo"}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                display: "block",
-              }}
+              className="promo-banner-image"
             />
           </a>
         ))}

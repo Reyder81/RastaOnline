@@ -37,27 +37,26 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  position: relative;
 }
 
 .samokat-back-btn {
-  width: 36px;
-  height: 36px;
-  background: #f5f5f5;
-  border: none;
-  border-radius: 10px;
-  font-size: 20px;
-  color: #333;
-  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  background: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  cursor: pointer;
+  transition: box-shadow 0.12s ease, transform 0.12s ease;
 }
 
 .samokat-back-btn:active {
-  background: #e8e8e8;
-  transform: scale(0.95);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03) inset;
 }
 
 .samokat-search-wrapper {
@@ -65,16 +64,92 @@
   position: relative;
   display: flex;
   align-items: center;
-  background: #f5f5f5;
+  background: #f6f6f6;
   border-radius: 12px;
   padding: 0 12px;
-  height: 40px;
+  height: 44px;
+}
+
+.search-suggestions {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 6px;
+  z-index: 250;
+}
+
+.suggestion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 4px 10px;
+  font-size: 13px;
+  color: #666;
+}
+
+.suggestion-clear {
+  border: none;
+  background: transparent;
+  color: #aa0061;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.suggestion-empty {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #777;
+}
+
+.suggestion-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.suggestion-item:active,
+.suggestion-item:hover {
+  background: #f8f8f8;
+}
+
+.suggestion-name {
+  font-size: 14px;
+  color: #333;
+  text-align: left;
+  flex: 1;
+  padding-right: 8px;
+}
+
+.suggestion-price {
+  font-size: 13px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.samokat-search-icon svg {
+  display: block;
 }
 
 .samokat-search-icon {
-  font-size: 18px;
   margin-right: 8px;
-  color: #999;
+  display: flex;
+  align-items: center;
+}
+
+.samokat-search-icon svg path {
+  stroke: #999;
 }
 
 .samokat-search-input {
@@ -82,8 +157,9 @@
   border: none;
   background: transparent;
   font-size: 15px;
-  color: #333;
+  color: #222;
   outline: none;
+  font-weight: 600;
 }
 
 .samokat-search-input::placeholder {
@@ -91,30 +167,25 @@
 }
 
 .samokat-clear-btn {
-  width: 24px;
-  height: 24px;
-  background: #e0e0e0;
+  width: 34px;
+  height: 34px;
+  background: transparent;
   border: none;
-  border-radius: 12px;
-  font-size: 12px;
-  color: #666;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
-.samokat-clear-btn:active {
-  background: #d0d0d0;
-  transform: scale(0.95);
+.samokat-clear-btn svg path {
+  stroke: #666;
 }
 
 .samokat-search-only {
   display: flex;
   align-items: center;
-  background: #f5f5f5;
+  background: #f6f6f6;
   border-radius: 12px;
   padding: 10px 12px;
   cursor: pointer;
@@ -133,10 +204,36 @@
 
 /* ========== CONTENT ========== */
 .categories-content {
-  height: calc(100vh - 57px);
+  height: calc(100vh - 64px);
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+}
+
+/* Animation for opening full-screen view */
+.categories-sheet {
+  opacity: 1;
+  transition: opacity 220ms ease, transform 300ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.categories-sheet:not(.full-screen-view) {
+  opacity: 0.98;
+}
+
+.categories-sheet.full-screen-view .sheet-header-samokat,
+.categories-sheet.full-screen-view .categories-content {
+  animation: sheetAppear 260ms ease both;
+}
+
+@keyframes sheetAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .categories-sheet.full-screen-view .categories-content {
@@ -197,10 +294,10 @@
 }
 
 .category-title {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 500;
   color: #333;
-  padding: 8px 16px 4px 16px;
+  padding: 6px 14px 4px 14px;
   margin: 0;
 }
 
@@ -251,7 +348,7 @@
 .subcategory-name-horizontal {
   font-size: 11px;
   font-weight: 600;
-  color: #333;
+  color: #000;
   text-align: left;
   line-height: 1.2;
   display: -webkit-box;
@@ -262,10 +359,8 @@
   top: 8px;
   left: 8px;
   right: 8px;
-  background: rgba(255, 255, 255, 0.95);
   padding: 4px 6px;
   border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* ========== ПОЛНОЭКРАННЫЕ КАТЕГОРИИ ========== */
@@ -278,47 +373,51 @@
 }
 
 .samokat-category-header {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 500;
   color: #333;
-  padding: 8px 16px;
+  padding: 6px 14px;
   margin: 0;
   background: #f8f8f8;
 }
 
 .samokat-subcategories {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
 }
 
 .samokat-subcategory-item {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   cursor: pointer;
-  padding: 12px 8px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: #ffffff;
-  transition: all 0.15s ease;
+  transition: background 0.12s ease, transform 0.12s ease;
+  border: 1px solid transparent;
 }
 
-.samokat-subcategory-item:active {
-  background: #f5f5f5;
-  transform: scale(0.95);
+.samokat-subcategory-item:active,
+.samokat-subcategory-item:hover {
+  background: #f8f8f8;
+  transform: translateY(-1px);
+  border-color: #f0f0f0;
 }
 
 .samokat-subcategory-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #f8f8f8;
+  background: #f2f2f2;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .samokat-subcategory-icon img {
@@ -327,17 +426,12 @@
   object-fit: cover;
 }
 
-.samokat-subcategory-icon span {
-  font-size: 32px;
-  opacity: 0.3;
-}
-
 .samokat-subcategory-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: #333;
-  text-align: center;
-  line-height: 1.3;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
+  text-align: left;
+  line-height: 1.2;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

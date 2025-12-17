@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import axios from "axios";
 import "./CategoriesSheet.css";
 import BrandsCarousel from "./BrandsCarousel";
+import opencartAPI from "../services/api";
+import SkeletonGrid from "./SkeletonGrid";
 
 function CategoriesSheet({
   onCategorySelect,
@@ -9,24 +10,29 @@ function CategoriesSheet({
   cartItems = [],
   onAddToCart,
   onUpdateQuantity,
+  focusSearch = false,
+  onFocusHandled,
 }) {
+  const fallbackImage = "https://via.placeholder.com/300?text=No+Image";
   const [categories, setCategories] = useState([]);
   const [banners, setBanners] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [searchSuggestions, setSearchSuggestions] = useState([]);
+  const [recentQueries, setRecentQueries] = useState([]);
 
-  const [sheetTranslate, setSheetTranslate] = useState(30); // Изменили начальное значение с 50 на 30
+  const [sheetTranslate, setSheetTranslate] = useState(30);
   const [initialPositionSet, setInitialPositionSet] = useState(false);
   const [isHeaderFixed, setIsHeaderFixed] = useState(false);
   const [allowInternalScroll, setAllowInternalScroll] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
 
   const sheetRef = useRef(null);
   const contentRef = useRef(null);
+  const searchInputRef = useRef(null);
   const isDragging = useRef(false);
   const startY = useRef(0);
   const startTranslate = useRef(0);
@@ -34,8 +40,6 @@ function CategoriesSheet({
   const searchTimeoutRef = useRef(null);
   const autoScrollInterval = useRef(null);
   const isManualScroll = useRef(false);
-
-  const API_BASE = "https://www.globalfood.uz/api";
 
   // Рассчитываем начальную позицию сразу под промо-баннерами
   useEffect(() => {
@@ -45,11 +49,7 @@ function CategoriesSheet({
         if (promoBanners) {
           const bannersHeight = promoBanners.offsetHeight;
           const windowHeight = window.innerHeight;
-          // Вычисляем процент: шторка начинается где заканчиваются баннеры
-          // ⚠️ ИЗМЕНИТЕ ЭТО ЧИСЛО ДЛЯ РЕГУЛИРОВКИ ВЫСОТЫ ШТОРКИ ⚠️
-          // Чем больше отрицательное число, тем выше поднимется шторка
-          // Попробуйте: -20, -30, -40
-          const initialTranslate = ((bannersHeight - 10) / windowHeight) * 100; // 👈 ИЗМЕНИТЕ -10 НА -20 ИЛИ -30
+          const initialTranslate = ((bannersHeight - 10) / windowHeight) * 100;
           console.log(
             `🔍 Banners height: ${bannersHeight}px, Window: ${windowHeight}px, Translate: ${initialTranslate}%`
           );
@@ -61,78 +61,43 @@ function CategoriesSheet({
     }
   }, [initialPositionSet]);
 
-  useEffect(() => {
-    loadCategories();
-    loadBanners();
-  }, []);
-
-  useEffect(() => {
-    if (banners.length > 0 && bannerScrollRef.current) {
-      const scrollSpeed = 0.5;
-      autoScrollInterval.current = setInterval(() => {
-        if (!isManualScroll.current && bannerScrollRef.current) {
-          const container = bannerScrollRef.current;
-          const scrollWidth = container.scrollWidth;
-          const clientWidth = container.clientWidth;
-          const maxScroll = scrollWidth - clientWidth;
-          if (container.scrollLeft >= maxScroll - 1) {
-            container.scrollTo({ left: 0, behavior: "smooth" });
-          } else {
-            container.scrollLeft += scrollSpeed;
-          }
-        }
-      }, 20);
-      return () => {
-        if (autoScrollInterval.current) {
-          clearInterval(autoScrollInterval.current);
-        }
-      };
-    }
-  }, [banners]);
-
-  const loadCategories = () => {
+  // ✅ ИСПРАВЛЕНО: Добавлены зависимости
+  const loadCategories = useCallback(() => {
     setLoading(true);
-    axios
-      .get(`${API_BASE}/products.php?action=categories`)
-      .then((response) => {
-        if (Array.isArray(response.data) && response.data.length > 0) {
-          const promises = response.data.map((parent) => {
-            return axios
-              .get(
-                `${API_BASE}/products.php?action=subcategories&parent_id=${parent.id}`
-              )
-              .then((subResponse) => ({
-                ...parent,
-                subcategories: Array.isArray(subResponse.data)
-                  ? subResponse.data
-                  : [],
-              }))
-              .catch(() => ({ ...parent, subcategories: [] }));
-          });
-          Promise.all(promises).then((categoriesWithSubs) => {
-            setCategories(categoriesWithSubs);
-            setLoading(false);
-          });
+    opencartAPI
+      .getCategories()
+      .then(async (cats) => {
+        if (Array.isArray(cats) && cats.length > 0) {
+          const withSubs = await Promise.all(
+            cats.map(async (parent) => {
+              try {
+                const subs = await opencartAPI.getSubcategories(parent.id);
+                return { ...parent, subcategories: subs };
+              } catch (error) {
+                return { ...parent, subcategories: [] };
+              }
+            })
+          );
+          setCategories(withSubs);
         } else {
           setCategories([]);
-          setLoading(false);
         }
       })
       .catch((error) => {
-        console.error("Ошибка загрузки категорий:", error);
+        console.error("❌ Ошибка загрузки категорий:", error);
         setCategories([]);
-        setLoading(false);
-      });
-  };
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
-  const loadBanners = () => {
+  // ✅ ИСПРАВЛЕНО: Добавлены зависимости
+  const loadBanners = useCallback(() => {
     console.log("📦 Загрузка баннеров брендов...");
-    axios
-      .get(`${API_BASE}/brands.php`)
+    opencartAPI
+      .getBanners()
       .then((response) => {
-        console.log("📦 Ответ brands.php:", response.data);
-        if (Array.isArray(response.data)) {
-          const brandBanners = response.data.filter((banner) => {
+        if (Array.isArray(response)) {
+          const brandBanners = response.filter((banner) => {
             if (!banner.images || banner.images.length === 0) {
               return false;
             }
@@ -165,11 +130,11 @@ function CategoriesSheet({
             return true;
           });
           console.log(
-            `✅ Загружено баннеров брендов: ${brandBanners.length} из ${response.data.length}`
+            `✅ Загружено баннеров брендов: ${brandBanners.length} из ${response.length}`
           );
           setBanners(brandBanners);
         } else {
-          console.warn("⚠️ Неверный формат ответа brands.php");
+          console.warn("⚠️ Неверный формат ответа banners");
           setBanners([]);
         }
       })
@@ -177,7 +142,37 @@ function CategoriesSheet({
         console.error("❌ Ошибка загрузки баннеров:", error);
         setBanners([]);
       });
-  };
+  }, []);
+
+  // ✅ ИСПРАВЛЕНО: Добавлены loadCategories и loadBanners в зависимости
+  useEffect(() => {
+    loadCategories();
+    loadBanners();
+  }, [loadCategories, loadBanners]);
+
+  useEffect(() => {
+    if (banners.length > 0 && bannerScrollRef.current) {
+      const scrollSpeed = 0.5;
+      autoScrollInterval.current = setInterval(() => {
+        if (!isManualScroll.current && bannerScrollRef.current) {
+          const container = bannerScrollRef.current;
+          const scrollWidth = container.scrollWidth;
+          const clientWidth = container.clientWidth;
+          const maxScroll = scrollWidth - clientWidth;
+          if (container.scrollLeft >= maxScroll - 1) {
+            container.scrollTo({ left: 0, behavior: "smooth" });
+          } else {
+            container.scrollLeft += scrollSpeed;
+          }
+        }
+      }, 20);
+      return () => {
+        if (autoScrollInterval.current) {
+          clearInterval(autoScrollInterval.current);
+        }
+      };
+    }
+  }, [banners]);
 
   const loadCategoryProducts = useCallback(async (categoryId) => {
     if (!categoryId) return;
@@ -185,14 +180,8 @@ function CategoriesSheet({
     setLoading(true);
     setProducts([]);
     try {
-      const response = await axios.get(
-        `${API_BASE}/products.php?action=products&category_id=${categoryId}`
-      );
-      if (Array.isArray(response.data)) {
-        setProducts(response.data);
-      } else {
-        setProducts([]);
-      }
+      const productsData = await opencartAPI.getAllProducts(categoryId);
+      setProducts(productsData);
     } catch (error) {
       console.error("❌ Ошибка загрузки товаров:", error);
       setProducts([]);
@@ -205,28 +194,29 @@ function CategoriesSheet({
     if (!query || query.trim().length < 2) {
       setProducts([]);
       setLoading(false);
-      setIsSearching(false);
       return;
     }
     console.log(`🔎 Поиск: "${query}"`);
-    setIsSearching(true);
     setLoading(true);
     try {
-      const response = await axios.get(
-        `${API_BASE}/search.php?q=${encodeURIComponent(query)}`
-      );
-      if (response.data.success && Array.isArray(response.data.results)) {
-        console.log(`✅ Найдено: ${response.data.count}`);
-        setProducts(response.data.results);
-      } else {
-        setProducts([]);
+      const results = await opencartAPI.searchProducts(query);
+      setProducts(results);
+      setSearchSuggestions(results.slice(0, 5));
+      if (results.length > 0) {
+        setRecentQueries((prev) => {
+          const normalized = query.trim();
+          const next = [normalized, ...prev.filter((q) => q !== normalized)];
+          const limited = next.slice(0, 6);
+          localStorage.setItem("recentSearches", JSON.stringify(limited));
+          return limited;
+        });
       }
     } catch (error) {
       console.error("❌ Ошибка поиска:", error);
       setProducts([]);
+      setSearchSuggestions([]);
     } finally {
       setLoading(false);
-      setIsSearching(false);
     }
   }, []);
 
@@ -238,11 +228,10 @@ function CategoriesSheet({
     }
     if (query.trim().length === 0) {
       setProducts([]);
+      setSearchSuggestions([]);
       setLoading(false);
-      setIsSearching(false);
       return;
     }
-    setIsSearching(true);
     searchTimeoutRef.current = setTimeout(() => {
       performSearch(query);
     }, 300);
@@ -258,26 +247,57 @@ function CategoriesSheet({
   const handleClearSearchClick = () => {
     setSearchQuery("");
     setProducts([]);
-    setIsSearching(false);
+    setSearchSuggestions([]);
   };
 
   const handleBackClick = () => {
     setSearchQuery("");
     setProducts([]);
+    setSearchSuggestions([]);
     setSearchFocused(false);
     setSelectedCategory(null);
     setSheetTranslate(5);
   };
 
-  const handleCategoryClick = (categoryId) => {
+  const handleSuggestionClick = (product) => {
+    openProductModal(product);
+  };
+
+  const handleRecentClick = (query) => {
+    setSearchQuery(query);
+    performSearch(query);
+  };
+
+  const handleCategoryClick = (categoryId, categoryName = "") => {
     setSelectedCategory(categoryId);
     setSearchFocused(false);
     setSearchQuery("");
     setSheetTranslate(0);
     loadCategoryProducts(categoryId);
     if (onCategorySelect) {
-      onCategorySelect(categoryId);
+      onCategorySelect(categoryId, categoryName);
     }
+  };
+
+  // Если пришёл сигнал сфокусировать поиск из внешнего компонента
+  useEffect(() => {
+    if (focusSearch) {
+      setSearchFocused(true);
+      setSheetTranslate(0);
+      setTimeout(() => {
+        try {
+          if (searchInputRef.current) {
+            searchInputRef.current.focus();
+          }
+        } catch (e) {}
+        if (typeof onFocusHandled === "function") onFocusHandled();
+      }, 80);
+    }
+  }, [focusSearch, onFocusHandled]);
+
+  const handleImageError = (e) => {
+    e.target.onerror = null;
+    e.target.src = fallbackImage;
   };
 
   const openProductModal = (product) => {
@@ -340,6 +360,20 @@ function CategoriesSheet({
     };
   }, []);
 
+  useEffect(() => {
+    const stored = localStorage.getItem("recentSearches");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setRecentQueries(parsed);
+        }
+      } catch (e) {
+        console.warn("⚠️ Не удалось прочитать недавние запросы", e);
+      }
+    }
+  }, []);
+
   const handleBannerTouchStart = () => {
     isManualScroll.current = true;
   };
@@ -353,11 +387,9 @@ function CategoriesSheet({
   const handleSheetTouchStart = (e) => {
     if (selectedCategory !== null || searchFocused) return;
 
-    // Если шторка полностью открыта, проверяем можно ли скроллить
     if (sheetTranslate === 0) {
       if (contentRef.current) {
         const scrollTop = contentRef.current.scrollTop;
-        // Разрешаем перетаскивание только если скролл в самом верху
         if (scrollTop === 0) {
           setAllowInternalScroll(false);
           isDragging.current = true;
@@ -367,14 +399,12 @@ function CategoriesSheet({
             sheetRef.current.style.transition = "none";
           }
         } else {
-          // Разрешаем внутренний скролл
           setAllowInternalScroll(true);
         }
       }
       return;
     }
 
-    // Если шторка не полностью открыта, всегда разрешаем перетаскивание
     setAllowInternalScroll(false);
     isDragging.current = true;
     startY.current = e.touches[0].clientY;
@@ -391,9 +421,7 @@ function CategoriesSheet({
     const currentY = e.touches[0].clientY;
     const deltaY = currentY - startY.current;
 
-    // Если шторка полностью открыта и пользователь тянет вниз
     if (sheetTranslate === 0 && deltaY > 0) {
-      // Перетаскиваем шторку вниз
       const newTranslate = Math.max(
         0,
         Math.min(
@@ -405,20 +433,16 @@ function CategoriesSheet({
       return;
     }
 
-    // Если шторка полностью открыта и пользователь тянет вверх
     if (sheetTranslate === 0 && deltaY < 0) {
-      // Разрешаем внутренний скролл
       return;
     }
 
-    // Обычное перетаскивание шторки
     const newTranslate = Math.max(
       0,
       Math.min(70, startTranslate.current + (deltaY / window.innerHeight) * 100)
     );
     setSheetTranslate(newTranslate);
 
-    // Обновляем состояние фиксации header
     if (newTranslate === 0) {
       setIsHeaderFixed(true);
       setAllowInternalScroll(true);
@@ -434,8 +458,6 @@ function CategoriesSheet({
     sheetRef.current.style.transition =
       "transform 0.3s cubic-bezier(0.19, 1, 0.22, 1)";
 
-    // Убрали snap points - шторка остается где её отпустили
-    // Только проверяем границы: не выше 0 и не ниже 70
     if (sheetTranslate < 0) {
       setSheetTranslate(0);
       setIsHeaderFixed(true);
@@ -445,7 +467,6 @@ function CategoriesSheet({
       setIsHeaderFixed(false);
       setAllowInternalScroll(false);
     } else {
-      // Оставляем шторку там, где пользователь её отпустил
       if (sheetTranslate === 0) {
         setIsHeaderFixed(true);
         setAllowInternalScroll(true);
@@ -463,30 +484,137 @@ function CategoriesSheet({
   const headerContent =
     isProductView || searchFocused ? (
       <div className={`samokat-header ${isHeaderFixed ? "fixed" : ""}`}>
-        <button className="samokat-back-btn" onClick={handleBackClick}>
-          ←
+        <button
+          className="samokat-back-btn"
+          onClick={handleBackClick}
+          aria-label="Назад"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden
+          >
+            <path
+              d="M15 18L9 12L15 6"
+              stroke="#333"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
         <div className="samokat-search-wrapper">
-          <span className="samokat-search-icon">🔍</span>
+          <span className="samokat-search-icon">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden
+            >
+              <path
+                d="M21 21L16.65 16.65"
+                stroke="#999"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="11" cy="11" r="6.2" stroke="#999" strokeWidth="1.6" />
+            </svg>
+          </span>
           <input
             type="text"
             className="samokat-search-input"
-            placeholder="Искать в GlobalFood"
+            placeholder="Искать в Самокате"
             value={searchQuery}
             onChange={handleSearchInput}
             onFocus={handleSearchFocus}
             onBlur={handleSearchBlur}
+            ref={searchInputRef}
             autoFocus={searchFocused}
           />
           {searchQuery && (
             <button
               className="samokat-clear-btn"
               onClick={handleClearSearchClick}
+              aria-label="Очистить"
             >
-              ✕
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden
+              >
+                <path
+                  d="M18 6L6 18M6 6l12 12"
+                  stroke="#666"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
           )}
         </div>
+        {searchFocused && searchQuery.trim().length >= 2 && (
+          <div className="search-suggestions">
+            {searchSuggestions.length > 0 ? (
+              searchSuggestions.map((item) => {
+                const productId = item.product_id || item.id;
+                return (
+                  <button
+                    key={productId}
+                    className="suggestion-item"
+                    onMouseDown={() => handleSuggestionClick(item)}
+                  >
+                    <div className="suggestion-name">
+                      {highlightMatch(item.name, searchQuery)}
+                    </div>
+                    <div className="suggestion-price">
+                      {parseFloat(item.price).toFixed(0)} сум
+                    </div>
+                  </button>
+                );
+              })
+            ) : (
+              <div className="suggestion-empty">Ничего не найдено</div>
+            )}
+          </div>
+        )}
+
+        {searchFocused &&
+          searchQuery.trim().length < 2 &&
+          recentQueries.length > 0 && (
+            <div className="search-suggestions">
+              <div className="suggestion-header">
+                Недавние запросы
+                <button
+                  className="suggestion-clear"
+                  onMouseDown={() => {
+                    localStorage.removeItem("recentSearches");
+                    setRecentQueries([]);
+                  }}
+                >
+                  Очистить
+                </button>
+              </div>
+              {recentQueries.map((q) => (
+                <button
+                  key={q}
+                  className="suggestion-item"
+                  onMouseDown={() => handleRecentClick(q)}
+                >
+                  <div className="suggestion-name">{q}</div>
+                </button>
+              ))}
+            </div>
+          )}
       </div>
     ) : (
       <div
@@ -494,7 +622,7 @@ function CategoriesSheet({
         onClick={handleSearchFocus}
       >
         <span className="samokat-search-icon">🔍</span>
-        <span className="samokat-search-placeholder">Искать в GlobalFood</span>
+        <span className="samokat-search-placeholder">Искать в Самокате</span>
       </div>
     );
 
@@ -504,8 +632,7 @@ function CategoriesSheet({
         <div className="products-view-container">
           {loading ? (
             <div className="loading-products">
-              <div className="spinner"></div>
-              <p>Загружаем товары...</p>
+              <SkeletonGrid count={6} />
             </div>
           ) : (
             <>
@@ -529,12 +656,10 @@ function CategoriesSheet({
                             <div className="product-badge">-15%</div>
                           )}
                           <img
-                            src={product.image || "/placeholder.png"}
+                            src={product.image || fallbackImage}
                             alt={product.name}
                             className="product-image"
-                            onError={(e) => {
-                              e.target.src = "/placeholder.png";
-                            }}
+                            onError={handleImageError}
                           />
                         </div>
                         <div className="product-info">
@@ -606,8 +731,7 @@ function CategoriesSheet({
           <div className="samokat-search-results">
             {loading ? (
               <div className="loading-products">
-                <div className="spinner"></div>
-                <p>Ищем товары...</p>
+                <SkeletonGrid count={6} />
               </div>
             ) : products.length > 0 ? (
               <>
@@ -633,12 +757,10 @@ function CategoriesSheet({
                             <div className="product-badge">-15%</div>
                           )}
                           <img
-                            src={product.image || "/placeholder.png"}
+                            src={product.image || fallbackImage}
                             alt={product.name}
                             className="product-image"
-                            onError={(e) => {
-                              e.target.src = "/placeholder.png";
-                            }}
+                            onError={handleImageError}
                           />
                         </div>
                         <div className="product-info">
@@ -717,7 +839,9 @@ function CategoriesSheet({
                     <div
                       key={subcat.id}
                       className="samokat-subcategory-item"
-                      onClick={() => handleCategoryClick(subcat.id)}
+                      onClick={() =>
+                        handleCategoryClick(subcat.id, subcat.name)
+                      }
                     >
                       <div className="samokat-subcategory-icon">
                         {subcat.image ? (
@@ -734,7 +858,12 @@ function CategoriesSheet({
                 ) : (
                   <div
                     className="samokat-subcategory-item"
-                    onClick={() => handleCategoryClick(parentCategory.id)}
+                    onClick={() =>
+                      handleCategoryClick(
+                        parentCategory.id,
+                        parentCategory.name
+                      )
+                    }
                   >
                     <div className="samokat-subcategory-icon">
                       {parentCategory.image ? (
@@ -805,7 +934,7 @@ function CategoriesSheet({
                   <div
                     key={subcat.id}
                     className="subcategory-card-horizontal"
-                    onClick={() => handleCategoryClick(subcat.id)}
+                    onClick={() => handleCategoryClick(subcat.id, subcat.name)}
                   >
                     <div className="subcategory-image-wrapper-horizontal">
                       {subcat.image ? (
@@ -830,7 +959,9 @@ function CategoriesSheet({
               <div className="subcategories-scroll">
                 <div
                   className="subcategory-card-horizontal"
-                  onClick={() => handleCategoryClick(parentCategory.id)}
+                  onClick={() =>
+                    handleCategoryClick(parentCategory.id, parentCategory.name)
+                  }
                 >
                   <div className="subcategory-image-wrapper-horizontal">
                     {parentCategory.image ? (
